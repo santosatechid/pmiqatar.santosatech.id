@@ -340,8 +340,13 @@ Kirim tunggal: `POST /api/whatsapp/send` dengan `{ "number": "08...", "text": ".
 Compose berisi `app`, `worker`, dan `docker-cleanup` (profile `cleanup`). Database dan RabbitMQ **tidak** disertakan; isi `DATABASE_URL` dan `RABBITMQ_URL` dari luar.
 
 ```bash
-# .env.production harus memuat variabel runtime + PORT + COMPOSE_PROJECT_NAME
-docker compose --env-file .env.production up -d --build
+# .env memuat variabel runtime (DATABASE_URL, BETTER_AUTH_URL, GOOGLE_*, RESEND_*).
+# PORT opsional (default 3000), COMPOSE_PROJECT_NAME opsional (default pmiqatar).
+docker compose build app
+docker compose up -d app
+
+# Terapkan migrasi Prisma (worker stage punya source + Prisma CLI)
+docker compose run --rm --no-deps worker bunx prisma migrate deploy
 ```
 
 - `app`: Next.js standalone, healthcheck ke `/api/health`.
@@ -350,7 +355,7 @@ docker compose --env-file .env.production up -d --build
 
 Server scripts:
 
-- `setup.sh` — pull, rebuild tanpa cache, dan bersihkan Docker. Jalankan di server, bukan untuk setup lokal.
+- `setup.sh` — pull, build app, migrasi DB, start app, cek health. Jalankan di host/server, bukan di dalam container.
 - `dockerMaintenance.sh` — cleanup berkala (cocok untuk cron).
 
 ## Troubleshooting
@@ -362,4 +367,4 @@ Server scripts:
 | Bulk WhatsApp balas 503                          | `RABBITMQ_URL` kosong atau broker tidak terjangkau                      |
 | Kirim WhatsApp balas 500 `configuration missing` | Set `NEXT_PUBLIC_EVO_URL` dan `NEXT_PUBLIC_EVO_APIKEY`                  |
 | Login Google gagal                               | Cek redirect URI `${BETTER_AUTH_URL}/api/auth/callback/google`          |
-| Build Docker gagal                               | Pastikan `.env.production` ada dan `COMPOSE_PROJECT_NAME`/`PORT` terisi |
+| Build Docker gagal                               | Pastikan `.env` ada (`DATABASE_URL`, `BETTER_AUTH_URL`); jalankan `sh setup.sh` |

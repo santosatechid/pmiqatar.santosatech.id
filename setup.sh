@@ -1,26 +1,46 @@
-# pull repository
-git pull
+#!/bin/sh
+# Deploy script — jalankan di HOST (server), bukan di dalam container.
+# Image runtime sengaja tidak memuat script ini: ia butuh git + docker CLI.
+set -eu
 
-# Hapus image lama
-docker rmi ${COMPOSE_PROJECT_NAME}-web:latest
+cd "$(dirname "$0")"
 
-# Build ulang dengan optimasi
-docker compose --env-file .env.production build --no-cache && docker compose --env-file .env.production up -d
+: "${COMPOSE_PROJECT_NAME:=pmiqatar}"
+export COMPOSE_PROJECT_NAME
 
-# delete existing cache
-docker system prune -af --volumes
+if [ ! -f .env ]; then
+  echo "ERROR: .env tidak ditemukan. Isi DATABASE_URL, BETTER_AUTH_URL, dll." >&2
+  exit 1
+fi
 
-# Khusus cleanup build cache
-docker builder prune -af
+echo "== pull repository =="
+git pull --ff-only
 
-# Cleanup containerd
-ctr -n moby images prune
+echo "== build app =="
+docker compose build app
 
-# Cek ukuran image
-docker images
+echo "== apply database migrations =="
+# Worker stage memakai source lengkap + node_modules (termasuk Prisma CLI).
+docker compose build worker
+docker compose run --rm --no-deps worker bunx prisma migrate deploy
 
-# Cek disk usage docker
-docker system df -v
+echo "== start app =="
+docker compose up -d app
 
-# Cek ukuran containerd
-du -sh /var/lib/containerd/io.containerd.snapshotter.v1.overlayfs
+PORT="$(sed -n 's/^PORT=//p' .env | tr -d '"' | head -n1)"
+PORT="${PORT:-3000}"
+echo "== waiting for health on :$PORT =="
+i=0
+until curl -fsS "http://localhost:${PORT}/api/health" >/dev/null 2>&1; do
+  i=$((i + 1))
+  if [ "$i" -ge 30 ]; then
+    echo "ERROR: app tidak sehat setelah 60 detik. Cek: docker logs ${COMPOSE_PROJECT_NAME}-web-app" >&2
+    exit 1
+  fi
+  sleep 2
+done
+echo "OK: http://localhost:${PORT}"
+
+# Aman: hanya cache/image dangling, bukan volume/data.
+docker image prune -f >/dev/null 2>&1 || true
+docker builder prune -f >/dev/null 2>&1 || true
