@@ -101,3 +101,23 @@ export type Membership = Prisma.MembershipModel
  * 
  */
 export type Client = Prisma.ClientModel
+/**
+ * Model Registration
+ * 
+ */
+export type Registration = Prisma.RegistrationModel
+/**
+ * Model Upload
+ * 
+ */
+export type Upload = Prisma.UploadModel
+/**
+ * Model EventSetting
+ * 
+ */
+export type EventSetting = Prisma.EventSettingModel
+/**
+ * Model ContactMessage
+ * 
+ */
+export type ContactMessage = Prisma.ContactMessageModel

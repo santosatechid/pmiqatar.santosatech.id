@@ -17,15 +17,16 @@ const inter = localFont({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#02010B",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
 };
 
 export const metadata: Metadata = {
-  title: process.env.NEXT_PUBLIC_CLIENT_NAME || "SaaS Starter",
-  description: `Aplikasi portal utama ${process.env.NEXT_PUBLIC_CLIENT_NAME || "SaaS Starter"}`,
+  title: "PMI Talent Qatar 2027 — Pendaftaran Peserta",
+  description:
+    "Panggung tahunan bagi pekerja migran Indonesia di Qatar. Daftar online untuk kategori Nyanyi, Tari, Nasyid, dan Rebana.",
   manifest: "/manifest.json",
   icons: {
     icon: process.env.CLIENT_FAVICON || "/favicon.ico",
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: process.env.NEXT_PUBLIC_CLIENT_NAME || "SaaS Starter",
+    title: "PMI Talent Qatar 2027",
   },
 };
 
@@ -43,6 +44,14 @@ export default function RootLayout({
 }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="id" className={inter.variable} suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Inter:wght@100..900&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body className={inter.className} suppressHydrationWarning>
         <Toaster />
         <ReactQueryProvider>

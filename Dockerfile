@@ -88,6 +88,9 @@ COPY --from=builder --chown=nextjs:nodejs \
 COPY --from=builder --chown=nextjs:nodejs \
     /app/.next/static ./.next/static
 
+# Private participant uploads (bind-mounted in docker-compose)
+RUN mkdir -p /app/storage/uploads && chown -R nextjs:nodejs /app/storage
+
 USER nextjs
 
 EXPOSE $PORT

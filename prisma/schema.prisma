@@ -259,3 +259,76 @@ model Client {
 
   @@map("clients")
 }
+
+// ============================================================================
+// PMI TALENT QATAR 2027 — registration domain
+// ============================================================================
+
+model Registration {
+  id               String     @id @default(cuid())
+  registrationNo   String     @unique
+  fullName         String
+  email            String     @unique
+  phone            String
+  ageGroup         String
+  city             String?
+  address          String
+  gender           String
+  category         String
+  groupName        String?
+  memberCount      Int?
+  performanceTitle String?
+  socialLink       String?
+  videoUrl         String?
+  status           String     @default("baru")
+  notes            String?
+  confirmationSentAt DateTime?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  files            Upload[]
+
+  @@index([category])
+  @@index([status])
+  @@index([createdAt])
+  @@map("registrations")
+}
+
+model Upload {
+  id             String        @id @default(cuid())
+  registrationId String?
+  kind           String
+  originalName   String
+  storedName     String        @unique
+  mimeType       String
+  size           Int
+  createdAt      DateTime      @default(now())
+  registration   Registration? @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+
+  @@index([registrationId])
+  @@map("uploads")
+}
+
+model EventSetting {
+  id               String   @id @default("main")
+  isOpen           Boolean  @default(true)
+  deadline         DateTime
+  activeCategories String[]
+  registrationSeq  Int      @default(0)
+  whatsapp         String   @default("+974 5555 0127")
+  email            String   @default("info@pmitalentqatar.com")
+  updatedAt        DateTime @updatedAt
+
+  @@map("event_settings")
+}
+
+model ContactMessage {
+  id             String   @id @default(cuid())
+  name           String
+  email          String
+  registrationNo String?
+  message        String
+  createdAt      DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("contact_messages")
+}

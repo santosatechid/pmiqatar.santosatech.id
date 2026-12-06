@@ -499,3 +499,81 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ==========================================================================
+   PMI Talent Qatar 2027 — palette from template.html (Design System v1.0)
+   Ink #02010B · Paper #FFFFFF · Fog #F4F4F2 · Line #E3E3DF · Muted #74737B
+   Maroon #8A1538 · Maroon deep #5E0E26 · Maroon tint #F7EAEE
+   ========================================================================== */
+:root {
+  --background: #ffffff;
+  --foreground: #02010b;
+  --card: #ffffff;
+  --card-foreground: #02010b;
+  --popover: #ffffff;
+  --popover-foreground: #02010b;
+  --primary: #8a1538;
+  --primary-foreground: #ffffff;
+  --primary-hover: #5e0e26;
+  --primary-active: #5e0e26;
+  --secondary: #f4f4f2;
+  --secondary-foreground: #02010b;
+  --muted: #f4f4f2;
+  --muted-foreground: #74737b;
+  --accent: #f4f4f2;
+  --accent-foreground: #02010b;
+  --border: #e3e3df;
+  --input: #e3e3df;
+  --ring: #8a1538;
+  --brand-tint: #f7eaee;
+  --brand-accent: #8a1538;
+  --interactive: #8a1538;
+  --interactive-fill: #8a1538;
+  --interactive-border: #8a1538;
+  --interactive-surface: #f7eaee;
+  --destructive: #b42318;
+  --destructive-solid: #b42318;
+  --destructive-surface: #fbecea;
+  --destructive-chip: #fbecea;
+  --destructive-border: #f3c9c4;
+  --destructive-strong: #7f1d1d;
+  --success: #0b7a4b;
+  --success-solid: #0b7a4b;
+  --success-surface: #e7f4ed;
+  --success-chip: #e7f4ed;
+  --success-border: #b8e2cc;
+  --success-strong: #075f3a;
+  --warning: #a85a0b;
+  --warning-solid: #a85a0b;
+  --warning-surface: #fbefe2;
+  --warning-chip: #fbefe2;
+  --warning-border: #f0d5b5;
+  --warning-strong: #7c3f06;
+  --sidebar: #02010b;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #8a1538;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #14131c;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #ffffff24;
+  --sidebar-ring: #8a1538;
+  --radius-2xl: 0.625rem;
+  --radius-3xl: 1rem;
+  --font-display: "Figtree", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: #8a1538;
+  color: #ffffff;
+}
+
+/* template.html is a design reference (2 MB of exported absolute divs), not app
+   source. Keep Tailwind from scanning it — its placeholder bg-[url('')] breaks
+   the build and inflates the class candidate list. */
+@source not "../template.html";
+@source not "../template.tsx.save";

@@ -62,7 +62,11 @@ export const ModelName = {
   Announcement: 'Announcement',
   Plan: 'Plan',
   Membership: 'Membership',
-  Client: 'Client'
+  Client: 'Client',
+  Registration: 'Registration',
+  Upload: 'Upload',
+  EventSetting: 'EventSetting',
+  ContactMessage: 'ContactMessage'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -293,6 +297,72 @@ export const ClientScalarFieldEnum = {
 } as const
 
 export type ClientScalarFieldEnum = (typeof ClientScalarFieldEnum)[keyof typeof ClientScalarFieldEnum]
+
+
+export const RegistrationScalarFieldEnum = {
+  id: 'id',
+  registrationNo: 'registrationNo',
+  fullName: 'fullName',
+  email: 'email',
+  phone: 'phone',
+  ageGroup: 'ageGroup',
+  city: 'city',
+  address: 'address',
+  gender: 'gender',
+  category: 'category',
+  groupName: 'groupName',
+  memberCount: 'memberCount',
+  performanceTitle: 'performanceTitle',
+  socialLink: 'socialLink',
+  videoUrl: 'videoUrl',
+  status: 'status',
+  notes: 'notes',
+  confirmationSentAt: 'confirmationSentAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RegistrationScalarFieldEnum = (typeof RegistrationScalarFieldEnum)[keyof typeof RegistrationScalarFieldEnum]
+
+
+export const UploadScalarFieldEnum = {
+  id: 'id',
+  registrationId: 'registrationId',
+  kind: 'kind',
+  originalName: 'originalName',
+  storedName: 'storedName',
+  mimeType: 'mimeType',
+  size: 'size',
+  createdAt: 'createdAt'
+} as const
+
+export type UploadScalarFieldEnum = (typeof UploadScalarFieldEnum)[keyof typeof UploadScalarFieldEnum]
+
+
+export const EventSettingScalarFieldEnum = {
+  id: 'id',
+  isOpen: 'isOpen',
+  deadline: 'deadline',
+  activeCategories: 'activeCategories',
+  registrationSeq: 'registrationSeq',
+  whatsapp: 'whatsapp',
+  email: 'email',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EventSettingScalarFieldEnum = (typeof EventSettingScalarFieldEnum)[keyof typeof EventSettingScalarFieldEnum]
+
+
+export const ContactMessageScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  email: 'email',
+  registrationNo: 'registrationNo',
+  message: 'message',
+  createdAt: 'createdAt'
+} as const
+
+export type ContactMessageScalarFieldEnum = (typeof ContactMessageScalarFieldEnum)[keyof typeof ContactMessageScalarFieldEnum]
 
 
 export const SortOrder = {

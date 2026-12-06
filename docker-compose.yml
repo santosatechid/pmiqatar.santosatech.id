@@ -28,6 +28,9 @@ services:
     env_file:
       - .env.production
 
+    volumes:
+      - ./storage:/app/storage
+
     deploy:
       resources:
         limits:
@@ -129,7 +132,7 @@ services:
       - cleanup
 
 networks:
-  ${COMPOSE_PROJECT_NAME}-app-network:
+  app-network:
     driver: bridge
 
 # PENTING: Batasi volume size (jika didukung driver)
