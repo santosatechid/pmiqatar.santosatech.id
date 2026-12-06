@@ -13,7 +13,15 @@ const prisma = new PrismaClient({
   adapter,
 });
 
+const baseURL = process.env.BETTER_AUTH_URL || "http://localhost:3000";
+const appURL = process.env.NEXT_PUBLIC_APP_URL || baseURL;
+
+const googleClientId = process.env.GOOGLE_CLIENT_ID;
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
+
 export const auth = betterAuth({
+  baseURL,
+  trustedOrigins: [...new Set([baseURL, appURL])],
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
@@ -28,16 +36,23 @@ export const auth = betterAuth({
       strategy: "compact",
     },
   },
-  socialProviders: {
-    google: {
-      clientId: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-    },
-  },
+  // Enabled only when .env actually has both values. Google sign-in is for
+  // panitia whose email already exists in `user` — no implicit account
+  // creation, so a random Google account cannot land in the panel as "user".
+  ...(googleClientId && googleClientSecret
+    ? {
+        socialProviders: {
+          google: {
+            clientId: googleClientId,
+            clientSecret: googleClientSecret,
+            disableImplicitSignUp: true,
+          },
+        },
+      }
+    : {}),
   plugins: [
     openAPI(),
     admin({
-      // Optional: configure admin settings
       defaultRole: "user",
       adminRole: "admin",
       teacherRole: "teacher",

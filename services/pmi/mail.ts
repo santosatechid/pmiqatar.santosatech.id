@@ -22,7 +22,75 @@ function getTransport(): Transporter | null {
 }
 
 const FROM = () =>
-  process.env.MAIL_FROM || `PMI Talent Qatar 2027 <${EVENT.email}>`;
+  process.env.RESEND_FROM_EMAIL ||
+  process.env.MAIL_FROM ||
+  `PMI Talent Qatar 2027 <${EVENT.email}>`;
+
+interface MailInput {
+  to: string;
+  subject: string;
+  text: string;
+  replyTo?: string;
+}
+
+/** Resend REST API — no SDK needed, uses RESEND_API_KEY from .env. */
+async function sendViaResend(input: MailInput): Promise<boolean> {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return false;
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: FROM(),
+        to: [input.to],
+        subject: input.subject,
+        text: input.text,
+        ...(input.replyTo ? { reply_to: input.replyTo } : {}),
+      }),
+    });
+    if (!response.ok) {
+      console.error("[mail] Resend menolak email:", await response.text());
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error("[mail] Resend gagal:", error);
+    return false;
+  }
+}
+
+async function sendViaSmtp(input: MailInput): Promise<boolean> {
+  const transport = getTransport();
+  if (!transport) return false;
+  try {
+    await transport.sendMail({
+      from: FROM(),
+      to: input.to,
+      subject: input.subject,
+      text: input.text,
+      ...(input.replyTo ? { replyTo: input.replyTo } : {}),
+    });
+    return true;
+  } catch (error) {
+    console.error("[mail] SMTP gagal:", error);
+    return false;
+  }
+}
+
+async function sendMail(input: MailInput): Promise<boolean> {
+  if (!process.env.RESEND_API_KEY && !process.env.SMTP_HOST) {
+    console.warn(
+      "[mail] RESEND_API_KEY / SMTP_HOST belum diatur — email tidak dikirim.",
+    );
+    return false;
+  }
+  if (await sendViaResend(input)) return true;
+  return sendViaSmtp(input);
+}
 
 export async function sendConfirmation(registration: {
   email: string;
@@ -31,14 +99,6 @@ export async function sendConfirmation(registration: {
   category: string;
   groupName?: string | null;
 }): Promise<boolean> {
-  const transport = getTransport();
-  if (!transport) {
-    console.warn(
-      "[mail] SMTP_HOST belum diatur — email konfirmasi tidak dikirim.",
-    );
-    return false;
-  }
-
   const category = `${categoryLabel(registration.category)}${
     registration.groupName ? ` — ${registration.groupName}` : ""
   }`;
@@ -55,18 +115,11 @@ export async function sendConfirmation(registration: {
     `— Panitia ${EVENT.title}`,
   ].join("\n");
 
-  try {
-    await transport.sendMail({
-      from: FROM(),
-      to: registration.email,
-      subject: `[${registration.registrationNo}] Pendaftaran ${EVENT.title} diterima`,
-      text,
-    });
-    return true;
-  } catch (error) {
-    console.error("[mail] gagal mengirim konfirmasi", error);
-    return false;
-  }
+  return sendMail({
+    to: registration.email,
+    subject: `[${registration.registrationNo}] Pendaftaran ${EVENT.title} diterima`,
+    text,
+  });
 }
 
 export async function sendContactNotice(message: {
@@ -75,23 +128,18 @@ export async function sendContactNotice(message: {
   registrationNo?: string | null;
   message: string;
 }): Promise<void> {
-  const transport = getTransport();
-  if (!transport) return;
-  try {
-    await transport.sendMail({
-      from: FROM(),
-      to: process.env.MAIL_TO || EVENT.email,
-      replyTo: message.email,
-      subject: `Pesan baru dari ${message.name}`,
-      text: [
-        `Nama: ${message.name}`,
-        `Email: ${message.email}`,
-        `No. pendaftaran: ${message.registrationNo || "-"}`,
-        "",
-        message.message,
-      ].join("\n"),
-    });
-  } catch (error) {
-    console.error("[mail] gagal mengirim pemberitahuan kontak", error);
-  }
+  const text = [
+    `Nama: ${message.name}`,
+    `Email: ${message.email}`,
+    `No. pendaftaran: ${message.registrationNo || "-"}`,
+    "",
+    message.message,
+  ].join("\n");
+
+  await sendMail({
+    to: process.env.MAIL_TO || process.env.RESEND_TO_EMAIL || EVENT.email,
+    replyTo: message.email,
+    subject: `Pesan baru dari ${message.name}`,
+    text,
+  });
 }

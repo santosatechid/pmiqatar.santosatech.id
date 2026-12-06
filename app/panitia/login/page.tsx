@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+import { GoogleMark } from "@/components/entry/GoogleMark";
 import { EVENT } from "@/lib/pmi";
 import { signIn } from "@/services/auth/authClients";
 
@@ -16,6 +17,15 @@ export default function PanitiaLoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("error")) {
+      setError(
+        "Akun Google ini belum terdaftar sebagai panitia. Minta admin menambahkan emailnya di Pengaturan → Akun panitia, lalu coba lagi.",
+      );
+    }
+  }, []);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -33,6 +43,21 @@ export default function PanitiaLoginPage() {
       setError(err instanceof Error ? err.message : "Gagal masuk.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const google = async () => {
+    setError("");
+    setLoading(true);
+    try {
+      await signIn.social({
+        provider: "google",
+        callbackURL: "/panitia",
+        errorCallbackURL: "/panitia/login?error=google",
+      });
+    } catch (err) {
+      setLoading(false);
+      setError(err instanceof Error ? err.message : "Gagal masuk dengan Google.");
     }
   };
 
@@ -114,6 +139,24 @@ export default function PanitiaLoginPage() {
             className="flex h-12 items-center justify-center rounded-full bg-[#02010B] px-7 text-[13px] font-medium tracking-[0.4px] text-white transition-colors hover:bg-[#14131C] disabled:opacity-60"
           >
             {loading ? "MEMPROSES…" : "MASUK KE PANEL"}
+          </button>
+
+          <div className="flex items-center gap-3">
+            <span className="h-px flex-1 bg-[#E3E3DF]" />
+            <span className="text-[10px] font-semibold tracking-[1px] text-[#74737B]">
+              ATAU
+            </span>
+            <span className="h-px flex-1 bg-[#E3E3DF]" />
+          </div>
+
+          <button
+            type="button"
+            onClick={google}
+            disabled={loading}
+            className="flex h-12 items-center justify-center gap-2.5 rounded-full border border-[#E3E3DF] bg-white px-7 text-[13px] font-medium text-[#02010B] transition-colors hover:bg-[#F4F4F2] disabled:opacity-60"
+          >
+            <GoogleMark />
+            Masuk dengan Google
           </button>
 
           <p className="text-[12px] text-[#74737B]">
