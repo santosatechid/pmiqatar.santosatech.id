@@ -28,7 +28,10 @@ export default async function RegisterPage() {
           </p>
         </div>
 
-        <RegistrationWizard isOpen={open} />
+        <RegistrationWizard
+          isOpen={open}
+          fileserverUrl={process.env.NEXT_PUBLIC_FILESERVER_URL || ""}
+        />
       </div>
     </div>
   );

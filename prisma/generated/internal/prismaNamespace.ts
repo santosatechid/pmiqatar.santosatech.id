@@ -1901,6 +1901,7 @@ export const UploadScalarFieldEnum = {
   kind: 'kind',
   originalName: 'originalName',
   storedName: 'storedName',
+  remoteUrl: 'remoteUrl',
   mimeType: 'mimeType',
   size: 'size',
   createdAt: 'createdAt'

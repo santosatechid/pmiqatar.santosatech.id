@@ -298,7 +298,8 @@ model Upload {
   registrationId String?
   kind           String
   originalName   String
-  storedName     String        @unique
+  storedName     String?       @unique
+  remoteUrl      String?
   mimeType       String
   size           Int
   createdAt      DateTime      @default(now())

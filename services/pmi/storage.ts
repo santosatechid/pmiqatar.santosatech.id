@@ -9,6 +9,20 @@ export const UPLOAD_ROOT = process.env.UPLOAD_DIR
   ? path.resolve(/* turbopackIgnore: true */ process.env.UPLOAD_DIR)
   : path.join(process.cwd(), "storage", "uploads");
 
+/** Where the browser sends files when set; falls back to local disk. */
+export const FILESERVER_URL = process.env.NEXT_PUBLIC_FILESERVER_URL;
+
+export function isAllowedRemoteUrl(value: string): boolean {
+  if (!FILESERVER_URL) return false;
+  try {
+    const file = new URL(value);
+    const server = new URL(FILESERVER_URL);
+    return file.protocol === server.protocol && file.host === server.host;
+  } catch {
+    return false;
+  }
+}
+
 /** Only extensions a participant may hand us; never trust the client string. */
 const EXTENSION_BY_MIME: Record<string, string[]> = {
   "image/jpeg": [".jpg", ".jpeg"],

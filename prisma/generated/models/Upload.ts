@@ -40,6 +40,7 @@ export type UploadMinAggregateOutputType = {
   kind: string | null
   originalName: string | null
   storedName: string | null
+  remoteUrl: string | null
   mimeType: string | null
   size: number | null
   createdAt: Date | null
@@ -51,6 +52,7 @@ export type UploadMaxAggregateOutputType = {
   kind: string | null
   originalName: string | null
   storedName: string | null
+  remoteUrl: string | null
   mimeType: string | null
   size: number | null
   createdAt: Date | null
@@ -62,6 +64,7 @@ export type UploadCountAggregateOutputType = {
   kind: number
   originalName: number
   storedName: number
+  remoteUrl: number
   mimeType: number
   size: number
   createdAt: number
@@ -83,6 +86,7 @@ export type UploadMinAggregateInputType = {
   kind?: true
   originalName?: true
   storedName?: true
+  remoteUrl?: true
   mimeType?: true
   size?: true
   createdAt?: true
@@ -94,6 +98,7 @@ export type UploadMaxAggregateInputType = {
   kind?: true
   originalName?: true
   storedName?: true
+  remoteUrl?: true
   mimeType?: true
   size?: true
   createdAt?: true
@@ -105,6 +110,7 @@ export type UploadCountAggregateInputType = {
   kind?: true
   originalName?: true
   storedName?: true
+  remoteUrl?: true
   mimeType?: true
   size?: true
   createdAt?: true
@@ -202,7 +208,8 @@ export type UploadGroupByOutputType = {
   registrationId: string | null
   kind: string
   originalName: string
-  storedName: string
+  storedName: string | null
+  remoteUrl: string | null
   mimeType: string
   size: number
   createdAt: Date
@@ -236,7 +243,8 @@ export type UploadWhereInput = {
   registrationId?: Prisma.StringNullableFilter<"Upload"> | string | null
   kind?: Prisma.StringFilter<"Upload"> | string
   originalName?: Prisma.StringFilter<"Upload"> | string
-  storedName?: Prisma.StringFilter<"Upload"> | string
+  storedName?: Prisma.StringNullableFilter<"Upload"> | string | null
+  remoteUrl?: Prisma.StringNullableFilter<"Upload"> | string | null
   mimeType?: Prisma.StringFilter<"Upload"> | string
   size?: Prisma.IntFilter<"Upload"> | number
   createdAt?: Prisma.DateTimeFilter<"Upload"> | Date | string
@@ -248,7 +256,8 @@ export type UploadOrderByWithRelationInput = {
   registrationId?: Prisma.SortOrderInput | Prisma.SortOrder
   kind?: Prisma.SortOrder
   originalName?: Prisma.SortOrder
-  storedName?: Prisma.SortOrder
+  storedName?: Prisma.SortOrderInput | Prisma.SortOrder
+  remoteUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   size?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -264,6 +273,7 @@ export type UploadWhereUniqueInput = Prisma.AtLeast<{
   registrationId?: Prisma.StringNullableFilter<"Upload"> | string | null
   kind?: Prisma.StringFilter<"Upload"> | string
   originalName?: Prisma.StringFilter<"Upload"> | string
+  remoteUrl?: Prisma.StringNullableFilter<"Upload"> | string | null
   mimeType?: Prisma.StringFilter<"Upload"> | string
   size?: Prisma.IntFilter<"Upload"> | number
   createdAt?: Prisma.DateTimeFilter<"Upload"> | Date | string
@@ -275,7 +285,8 @@ export type UploadOrderByWithAggregationInput = {
   registrationId?: Prisma.SortOrderInput | Prisma.SortOrder
   kind?: Prisma.SortOrder
   originalName?: Prisma.SortOrder
-  storedName?: Prisma.SortOrder
+  storedName?: Prisma.SortOrderInput | Prisma.SortOrder
+  remoteUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   size?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -294,7 +305,8 @@ export type UploadScalarWhereWithAggregatesInput = {
   registrationId?: Prisma.StringNullableWithAggregatesFilter<"Upload"> | string | null
   kind?: Prisma.StringWithAggregatesFilter<"Upload"> | string
   originalName?: Prisma.StringWithAggregatesFilter<"Upload"> | string
-  storedName?: Prisma.StringWithAggregatesFilter<"Upload"> | string
+  storedName?: Prisma.StringNullableWithAggregatesFilter<"Upload"> | string | null
+  remoteUrl?: Prisma.StringNullableWithAggregatesFilter<"Upload"> | string | null
   mimeType?: Prisma.StringWithAggregatesFilter<"Upload"> | string
   size?: Prisma.IntWithAggregatesFilter<"Upload"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Upload"> | Date | string
@@ -304,7 +316,8 @@ export type UploadCreateInput = {
   id?: string
   kind: string
   originalName: string
-  storedName: string
+  storedName?: string | null
+  remoteUrl?: string | null
   mimeType: string
   size: number
   createdAt?: Date | string
@@ -316,7 +329,8 @@ export type UploadUncheckedCreateInput = {
   registrationId?: string | null
   kind: string
   originalName: string
-  storedName: string
+  storedName?: string | null
+  remoteUrl?: string | null
   mimeType: string
   size: number
   createdAt?: Date | string
@@ -326,7 +340,8 @@ export type UploadUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
-  storedName?: Prisma.StringFieldUpdateOperationsInput | string
+  storedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -338,7 +353,8 @@ export type UploadUncheckedUpdateInput = {
   registrationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
-  storedName?: Prisma.StringFieldUpdateOperationsInput | string
+  storedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -349,7 +365,8 @@ export type UploadCreateManyInput = {
   registrationId?: string | null
   kind: string
   originalName: string
-  storedName: string
+  storedName?: string | null
+  remoteUrl?: string | null
   mimeType: string
   size: number
   createdAt?: Date | string
@@ -359,7 +376,8 @@ export type UploadUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
-  storedName?: Prisma.StringFieldUpdateOperationsInput | string
+  storedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -370,7 +388,8 @@ export type UploadUncheckedUpdateManyInput = {
   registrationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
-  storedName?: Prisma.StringFieldUpdateOperationsInput | string
+  storedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -392,6 +411,7 @@ export type UploadCountOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   originalName?: Prisma.SortOrder
   storedName?: Prisma.SortOrder
+  remoteUrl?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   size?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -407,6 +427,7 @@ export type UploadMaxOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   originalName?: Prisma.SortOrder
   storedName?: Prisma.SortOrder
+  remoteUrl?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   size?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -418,6 +439,7 @@ export type UploadMinOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   originalName?: Prisma.SortOrder
   storedName?: Prisma.SortOrder
+  remoteUrl?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
   size?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -473,7 +495,8 @@ export type UploadCreateWithoutRegistrationInput = {
   id?: string
   kind: string
   originalName: string
-  storedName: string
+  storedName?: string | null
+  remoteUrl?: string | null
   mimeType: string
   size: number
   createdAt?: Date | string
@@ -483,7 +506,8 @@ export type UploadUncheckedCreateWithoutRegistrationInput = {
   id?: string
   kind: string
   originalName: string
-  storedName: string
+  storedName?: string | null
+  remoteUrl?: string | null
   mimeType: string
   size: number
   createdAt?: Date | string
@@ -523,7 +547,8 @@ export type UploadScalarWhereInput = {
   registrationId?: Prisma.StringNullableFilter<"Upload"> | string | null
   kind?: Prisma.StringFilter<"Upload"> | string
   originalName?: Prisma.StringFilter<"Upload"> | string
-  storedName?: Prisma.StringFilter<"Upload"> | string
+  storedName?: Prisma.StringNullableFilter<"Upload"> | string | null
+  remoteUrl?: Prisma.StringNullableFilter<"Upload"> | string | null
   mimeType?: Prisma.StringFilter<"Upload"> | string
   size?: Prisma.IntFilter<"Upload"> | number
   createdAt?: Prisma.DateTimeFilter<"Upload"> | Date | string
@@ -533,7 +558,8 @@ export type UploadCreateManyRegistrationInput = {
   id?: string
   kind: string
   originalName: string
-  storedName: string
+  storedName?: string | null
+  remoteUrl?: string | null
   mimeType: string
   size: number
   createdAt?: Date | string
@@ -543,7 +569,8 @@ export type UploadUpdateWithoutRegistrationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
-  storedName?: Prisma.StringFieldUpdateOperationsInput | string
+  storedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -553,7 +580,8 @@ export type UploadUncheckedUpdateWithoutRegistrationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
-  storedName?: Prisma.StringFieldUpdateOperationsInput | string
+  storedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -563,7 +591,8 @@ export type UploadUncheckedUpdateManyWithoutRegistrationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   originalName?: Prisma.StringFieldUpdateOperationsInput | string
-  storedName?: Prisma.StringFieldUpdateOperationsInput | string
+  storedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remoteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -577,6 +606,7 @@ export type UploadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   kind?: boolean
   originalName?: boolean
   storedName?: boolean
+  remoteUrl?: boolean
   mimeType?: boolean
   size?: boolean
   createdAt?: boolean
@@ -589,6 +619,7 @@ export type UploadSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   kind?: boolean
   originalName?: boolean
   storedName?: boolean
+  remoteUrl?: boolean
   mimeType?: boolean
   size?: boolean
   createdAt?: boolean
@@ -601,6 +632,7 @@ export type UploadSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   kind?: boolean
   originalName?: boolean
   storedName?: boolean
+  remoteUrl?: boolean
   mimeType?: boolean
   size?: boolean
   createdAt?: boolean
@@ -613,12 +645,13 @@ export type UploadSelectScalar = {
   kind?: boolean
   originalName?: boolean
   storedName?: boolean
+  remoteUrl?: boolean
   mimeType?: boolean
   size?: boolean
   createdAt?: boolean
 }
 
-export type UploadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "registrationId" | "kind" | "originalName" | "storedName" | "mimeType" | "size" | "createdAt", ExtArgs["result"]["upload"]>
+export type UploadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "registrationId" | "kind" | "originalName" | "storedName" | "remoteUrl" | "mimeType" | "size" | "createdAt", ExtArgs["result"]["upload"]>
 export type UploadInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   registration?: boolean | Prisma.Upload$registrationArgs<ExtArgs>
 }
@@ -639,7 +672,8 @@ export type $UploadPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     registrationId: string | null
     kind: string
     originalName: string
-    storedName: string
+    storedName: string | null
+    remoteUrl: string | null
     mimeType: string
     size: number
     createdAt: Date
@@ -1072,6 +1106,7 @@ export interface UploadFieldRefs {
   readonly kind: Prisma.FieldRef<"Upload", 'String'>
   readonly originalName: Prisma.FieldRef<"Upload", 'String'>
   readonly storedName: Prisma.FieldRef<"Upload", 'String'>
+  readonly remoteUrl: Prisma.FieldRef<"Upload", 'String'>
   readonly mimeType: Prisma.FieldRef<"Upload", 'String'>
   readonly size: Prisma.FieldRef<"Upload", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Upload", 'DateTime'>

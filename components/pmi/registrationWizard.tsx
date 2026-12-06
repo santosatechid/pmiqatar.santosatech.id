@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
 import {
   AGE_GROUPS,
@@ -66,6 +66,92 @@ const fieldClass =
 const labelClass = "text-[12px] text-[#02010B]";
 const helperClass = "text-[12px] leading-[17px] text-[#74737B]";
 
+const FileserverContext = createContext("");
+
+interface UploadTask {
+  promise: Promise<UploadMeta>;
+  abort: () => void;
+}
+
+/**
+ * Videos and friends go straight to NEXT_PUBLIC_FILESERVER_URL when set;
+ * otherwise the file streams to our own API. Either way the browser only gets
+ * an upload id back — the remote URL stays server-side.
+ */
+function createUploadTask(
+  file: File,
+  kind: keyof typeof UPLOAD_RULES,
+  onProgress: (percent: number) => void,
+  fileserver: string,
+): UploadTask {
+  const xhr = new XMLHttpRequest();
+
+  const { promise, resolve, reject } = Promise.withResolvers<UploadMeta>();
+
+  xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) {
+        onProgress(Math.round((event.loaded / event.total) * 100));
+      }
+    };
+    xhr.onerror = () =>
+      reject(new Error("Koneksi terputus saat mengunggah. Coba lagi."));
+    xhr.onabort = () => reject(new Error("Unggahan dibatalkan."));
+    xhr.onload = async () => {
+      try {
+        if (xhr.status < 200 || xhr.status >= 300) {
+          let message = "Berkas gagal diunggah.";
+          try {
+            const error = JSON.parse(xhr.responseText) as { message?: string };
+            if (error.message) message = error.message;
+          } catch {
+            /* non-JSON error */
+          }
+          throw new Error(message);
+        }
+
+        if (fileserver) {
+          const payload = JSON.parse(xhr.responseText) as { fileUrl?: string };
+          if (!payload.fileUrl) throw new Error("Fileserver tidak mengembalikan URL.");
+          const response = await fetch("/api/uploads", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              kind,
+              fileUrl: payload.fileUrl,
+              originalName: file.name,
+              size: file.size,
+              mimeType: file.type,
+            }),
+          });
+          const meta = (await response.json()) as UploadMeta & { message?: string };
+          if (!response.ok) throw new Error(meta.message || "Berkas gagal dicatat.");
+          resolve({ id: meta.id, originalName: meta.originalName, size: meta.size });
+          return;
+        }
+
+        const payload = JSON.parse(xhr.responseText) as UploadMeta & { message?: string };
+        resolve({ id: payload.id, originalName: payload.originalName, size: payload.size });
+      } catch (error) {
+        reject(error instanceof Error ? error : new Error("Berkas gagal diunggah."));
+      }
+    };
+
+    if (fileserver) {
+      const form = new FormData();
+      form.append("file", file);
+      xhr.open("POST", fileserver);
+      xhr.send(form);
+    } else {
+      xhr.open("POST", "/api/uploads");
+      xhr.setRequestHeader("x-file-kind", kind);
+      xhr.setRequestHeader("x-file-name", encodeURIComponent(file.name));
+      xhr.setRequestHeader("Content-Type", file.type);
+      xhr.send(file);
+  }
+
+  return { promise, abort: () => xhr.abort() };
+}
+
 function Field({
   label,
   required,
@@ -104,10 +190,11 @@ function UploadBox({
   optional?: boolean;
 }) {
   const rule = UPLOAD_RULES[kind];
+  const fileserver = useContext(FileserverContext);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const xhrRef = useRef<XMLHttpRequest | null>(null);
+  const taskRef = useRef<UploadTask | null>(null);
 
   const pick = (file: File) => {
     setError("");
@@ -120,37 +207,15 @@ function UploadBox({
       return;
     }
 
-    const xhr = new XMLHttpRequest();
-    xhrRef.current = xhr;
-    xhr.open("POST", "/api/uploads");
-    xhr.setRequestHeader("x-file-kind", kind);
-    xhr.setRequestHeader("x-file-name", encodeURIComponent(file.name));
-    xhr.setRequestHeader("Content-Type", file.type);
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable) setProgress(Math.round((event.loaded / event.total) * 100));
-    };
-    xhr.onload = () => {
-      setProgress(null);
-      try {
-        const payload = JSON.parse(xhr.responseText) as UploadMeta & { message?: string };
-        if (xhr.status >= 200 && xhr.status < 300) {
-          onChange({
-            id: payload.id,
-            originalName: payload.originalName,
-            size: payload.size,
-          });
-        } else {
-          setError(payload.message || "Berkas gagal diunggah.");
-        }
-      } catch {
-        setError("Berkas gagal diunggah. Coba lagi.");
-      }
-    };
-    xhr.onerror = () => {
-      setProgress(null);
-      setError("Koneksi terputus saat mengunggah. Coba lagi.");
-    };
-    xhr.send(file);
+    setProgress(0);
+    const task = createUploadTask(file, kind, setProgress, fileserver);
+    taskRef.current = task;
+    task.promise
+      .then(onChange)
+      .catch((err: unknown) => {
+        setError(err instanceof Error ? err.message : "Berkas gagal diunggah.");
+      })
+      .finally(() => setProgress(null));
   };
 
   const uploaded = Boolean(value);
@@ -201,7 +266,7 @@ function UploadBox({
           <button
             type="button"
             onClick={() => {
-              xhrRef.current?.abort();
+              taskRef.current?.abort();
               setProgress(null);
               onChange(undefined);
             }}
@@ -253,7 +318,13 @@ function StepIndicator({ step }: { step: Step }) {
   );
 }
 
-export function RegistrationWizard({ isOpen }: { isOpen: boolean }) {
+export function RegistrationWizard({
+  isOpen,
+  fileserverUrl,
+}: {
+  isOpen: boolean;
+  fileserverUrl: string;
+}) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [ready, setReady] = useState(false);
@@ -416,6 +487,7 @@ export function RegistrationWizard({ isOpen }: { isOpen: boolean }) {
   }
 
   return (
+    <FileserverContext.Provider value={fileserverUrl}>
     <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-14">
       <div className="flex min-w-0 flex-1 flex-col gap-7">
         <StepIndicator step={draft.step} />
@@ -919,6 +991,7 @@ export function RegistrationWizard({ isOpen }: { isOpen: boolean }) {
         </p>
       </aside>
     </div>
+    </FileserverContext.Provider>
   );
 }
 
@@ -932,6 +1005,7 @@ function ExtraUpload({
   onChange: (value: UploadMeta | undefined) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const fileserver = useContext(FileserverContext);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -947,22 +1021,9 @@ function ExtraUpload({
     }
     setBusy(true);
     try {
-      const response = await fetch("/api/uploads", {
-        method: "POST",
-        headers: {
-          "x-file-kind": "extra",
-          "x-file-name": encodeURIComponent(file.name),
-          "Content-Type": file.type,
-        },
-        body: file,
-      });
-      const payload = (await response.json()) as UploadMeta & { message?: string };
-      if (!response.ok) throw new Error(payload.message || "Gagal mengunggah.");
-      onChange({
-        id: payload.id,
-        originalName: payload.originalName,
-        size: payload.size,
-      });
+      const upload = createUploadTask(file, "extra", () => undefined, fileserver);
+      const meta = await upload.promise;
+      onChange(meta);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal mengunggah.");
     } finally {
